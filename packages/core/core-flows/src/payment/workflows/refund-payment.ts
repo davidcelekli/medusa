@@ -106,8 +106,10 @@ export const validateRefundPaymentExceedsCapturedAmountStep = createStep(
       defaultCurrencies[upperCurCode]?.decimal_digits
     )
 
+    // Tolerate overshoots below one minor unit (e.g. refunding 87.96 of a
+    // 87.957975 capture), but not a full minor unit over the captured amount.
     if (
-      MathBN.lt(
+      MathBN.lte(
         MathBN.sub(capturedAmount, totalRefundedAmount),
         -currencyEpsilon
       )
